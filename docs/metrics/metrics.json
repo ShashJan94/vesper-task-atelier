@@ -1,0 +1,493 @@
+{
+  "generated_at": "2026-12-28T03:18:21.665Z",
+  "app": "Vesper",
+  "version": "1.0.0",
+  "course": "DLBCSPSE01 — Project: Software Engineering (IU International University)",
+  "task": "Task 1 — unique task management system for software developers",
+  "runtime": {
+    "node": "v24.19.0",
+    "sqlite": "node:sqlite (built-in)",
+    "external_dependencies": 0
+  },
+  "sloc": {
+    "areas": [
+      {
+        "area": "server",
+        "label": "Server (API, DB, middleware)",
+        "files": 20,
+        "lines": 1299,
+        "code": 1148,
+        "comment": 26,
+        "blank": 125
+      },
+      {
+        "area": "web-js",
+        "label": "Web client (JS modules)",
+        "files": 18,
+        "lines": 1737,
+        "code": 1539,
+        "comment": 27,
+        "blank": 171
+      },
+      {
+        "area": "web-ui",
+        "label": "Web client (HTML + CSS)",
+        "files": 6,
+        "lines": 661,
+        "code": 568,
+        "comment": 32,
+        "blank": 61
+      },
+      {
+        "area": "scripts",
+        "label": "Tooling & tests (seed, smoke, metrics, QA)",
+        "files": 6,
+        "lines": 1053,
+        "code": 903,
+        "comment": 37,
+        "blank": 113
+      }
+    ],
+    "totals": {
+      "files": 50,
+      "lines": 4750,
+      "code": 4158,
+      "comment": 122,
+      "blank": 470
+    }
+  },
+  "structure": {
+    "files_product": 44,
+    "server_modules": [
+      "auth",
+      "users",
+      "invitations",
+      "projects",
+      "tasks",
+      "focus",
+      "metrics",
+      "outbox",
+      "audit"
+    ],
+    "endpoints": 29,
+    "endpoint_list": [
+      "GET /api/audit",
+      "POST /api/auth/login",
+      "POST /api/auth/logout",
+      "GET /api/auth/me",
+      "POST /api/auth/accept-invite",
+      "POST /api/tasks/:id/focus/start",
+      "POST /api/focus/:id/stop",
+      "POST /api/focus/:id/interrupt",
+      "GET /api/focus/active",
+      "GET /api/focus/recent",
+      "GET /api/invitations",
+      "POST /api/invitations",
+      "GET /api/invitations/lookup",
+      "POST /api/invitations/:id/resend",
+      "DELETE /api/invitations/:id",
+      "GET /api/metrics/overview",
+      "GET /api/outbox",
+      "GET /api/projects",
+      "POST /api/projects",
+      "GET /api/projects/:id",
+      "GET /api/tasks",
+      "POST /api/tasks",
+      "GET /api/tasks/:id",
+      "PATCH /api/tasks/:id",
+      "POST /api/tasks/:id/transition",
+      "GET /api/users",
+      "PATCH /api/users/:id",
+      "GET /api/directory",
+      "GET /api/health"
+    ],
+    "tables": 9,
+    "migrations": 1,
+    "views": 11,
+    "chart_renderers": 7,
+    "design_tokens": 42,
+    "css_rules": 371,
+    "js_functions": 274,
+    "js_exports": 133
+  },
+  "coverage": {
+    "functional_total": 13,
+    "functional_implemented": 10,
+    "functional_deferred": 3,
+    "nfr_total": 6,
+    "nfr_implemented": 5,
+    "nfr_partial": 1,
+    "must_should_total": 10,
+    "must_should_implemented": 10,
+    "must_should_implemented_pct": 100,
+    "requirements_with_passing_test": 10,
+    "requirements_with_missing_evidence": 0,
+    "tests_declared": 40,
+    "tests_passing": 40
+  },
+  "requirements": [
+    {
+      "id": "FR-01",
+      "title": "Verified sign-in, throttled failures, audited attempts",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "POST /api/auth/login",
+        "POST /api/auth/logout",
+        "GET /api/auth/me"
+      ],
+      "tests_declared": 5,
+      "tests_passing": 5,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-02",
+      "title": "Admin adds member by email + role; single-use, expiring, revocable invitation; outbox copy",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "POST /api/invitations",
+        "GET /api/invitations",
+        "POST /api/invitations/:id/resend",
+        "DELETE /api/invitations/:id",
+        "GET /api/outbox"
+      ],
+      "tests_declared": 6,
+      "tests_passing": 6,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-03",
+      "title": "Invitee verifies email by accepting link and sets password; account becomes active + verified",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "GET /api/invitations/lookup",
+        "POST /api/auth/accept-invite"
+      ],
+      "tests_declared": 3,
+      "tests_passing": 3,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-04",
+      "title": "Four-role RBAC on every endpoint; role change; suspend/reactivate; last-admin protection",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "GET /api/users",
+        "PATCH /api/users/:id",
+        "GET /api/directory"
+      ],
+      "tests_declared": 7,
+      "tests_passing": 7,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-05",
+      "title": "Projects and tasks with type, priority, estimate, assignee, due date",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "GET /api/projects",
+        "POST /api/projects",
+        "GET /api/tasks",
+        "POST /api/tasks",
+        "PATCH /api/tasks/:id"
+      ],
+      "tests_declared": 3,
+      "tests_passing": 3,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-06",
+      "title": "Validated, journaled workflow transitions (backlog→ready→in_progress→review→done, blocked detour, guarded reopen)",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "POST /api/tasks/:id/transition",
+        "GET /api/tasks/:id"
+      ],
+      "tests_declared": 5,
+      "tests_passing": 5,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-07",
+      "title": "Vigil focus sessions: start on in_progress task, interruption counter, stop, history; flow efficiency derived",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "POST /api/tasks/:id/focus/start",
+        "POST /api/focus/:id/stop",
+        "POST /api/focus/:id/interrupt",
+        "GET /api/focus/active",
+        "GET /api/focus/recent"
+      ],
+      "tests_declared": 6,
+      "tests_passing": 6,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-08",
+      "title": "Dashboard: KPI tiles with period deltas, burn-up, throughput comparison, cycle/lead by member, CDF, WIP aging, estimate vs actual, priority mix",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "GET /api/metrics/overview"
+      ],
+      "tests_declared": 2,
+      "tests_passing": 2,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-09",
+      "title": "Admin views outbox and audit log",
+      "status": "implemented",
+      "priority": "must",
+      "endpoints": [
+        "GET /api/outbox",
+        "GET /api/audit"
+      ],
+      "tests_declared": 2,
+      "tests_passing": 2,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-10",
+      "title": "Task detail with full event timeline, focus history and property editing",
+      "status": "implemented",
+      "priority": "should",
+      "endpoints": [
+        "GET /api/tasks/:id",
+        "PATCH /api/tasks/:id"
+      ],
+      "tests_declared": 1,
+      "tests_passing": 1,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-11",
+      "title": "SMTP delivery of invitation e-mails",
+      "status": "deferred",
+      "priority": "could",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-12",
+      "title": "GitHub issue / PR linking",
+      "status": "deferred",
+      "priority": "could",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "FR-13",
+      "title": "File attachments on tasks",
+      "status": "deferred",
+      "priority": "could",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "NFR-01",
+      "title": "Security",
+      "status": "implemented",
+      "priority": "nfr",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "NFR-02",
+      "title": "Privacy",
+      "status": "implemented",
+      "priority": "nfr",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "NFR-03",
+      "title": "Performance",
+      "status": "implemented",
+      "priority": "nfr",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "NFR-04",
+      "title": "Usability & accessibility",
+      "status": "partial",
+      "priority": "nfr",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "NFR-05",
+      "title": "Supportability",
+      "status": "implemented",
+      "priority": "nfr",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    },
+    {
+      "id": "NFR-06",
+      "title": "Portability & deployment",
+      "status": "implemented",
+      "priority": "nfr",
+      "endpoints": [],
+      "tests_declared": 0,
+      "tests_passing": 0,
+      "missing_files": [],
+      "missing_endpoints": [],
+      "tests_not_in_smoke": []
+    }
+  ],
+  "tests": {
+    "ran_at": "2026-12-28T03:16:48.031Z",
+    "total": 42,
+    "passed": 42,
+    "failed": 0
+  },
+  "performance": {
+    "measured": true,
+    "base": "http://127.0.0.1:4179",
+    "runs": 15,
+    "at": "2026-12-28T03:18:21.351Z",
+    "node": "v24.19.0",
+    "rows": [
+      {
+        "route": "GET /api/health",
+        "p50_ms": 15.7,
+        "p95_ms": 18.5,
+        "min_ms": 2.1,
+        "max_ms": 18.5,
+        "bytes": 74,
+        "runs": 15
+      },
+      {
+        "route": "GET / (index.html)",
+        "p50_ms": 16,
+        "p95_ms": 19.3,
+        "min_ms": 0.9,
+        "max_ms": 19.3,
+        "bytes": 909,
+        "runs": 15
+      },
+      {
+        "route": "GET /api/auth/me",
+        "p50_ms": 15.7,
+        "p95_ms": 19.4,
+        "min_ms": 0.7,
+        "max_ms": 19.4,
+        "bytes": 355,
+        "runs": 15
+      },
+      {
+        "route": "GET /api/tasks (list)",
+        "p50_ms": 16.2,
+        "p95_ms": 18.2,
+        "min_ms": 15.2,
+        "max_ms": 18.2,
+        "bytes": 76924,
+        "runs": 15
+      },
+      {
+        "route": "GET /api/metrics/overview?weeks=8",
+        "p50_ms": 15.5,
+        "p95_ms": 20.2,
+        "min_ms": 5.7,
+        "max_ms": 20.2,
+        "bytes": 15399,
+        "runs": 15
+      },
+      {
+        "route": "GET /api/tasks/:id (detail)",
+        "p50_ms": 16.1,
+        "p95_ms": 19.6,
+        "min_ms": 12.2,
+        "max_ms": 19.6,
+        "bytes": 1617,
+        "runs": 15
+      },
+      {
+        "route": "GET /api/users (admin)",
+        "p50_ms": 16.2,
+        "p95_ms": 19.4,
+        "min_ms": 14.3,
+        "max_ms": 19.4,
+        "bytes": 1637,
+        "runs": 15
+      }
+    ]
+  },
+  "ui_evidence": {
+    "screenshots": 12,
+    "files": [
+      "01-login.png",
+      "02-dashboard.png",
+      "03-board.png",
+      "04-tasks.png",
+      "05-task.png",
+      "06-vigil.png",
+      "07-members.png",
+      "08-outbox.png",
+      "09-audit.png",
+      "10-mobile-dashboard.png",
+      "11-mobile-board.png",
+      "12-tablet-dashboard.png"
+    ]
+  }
+}

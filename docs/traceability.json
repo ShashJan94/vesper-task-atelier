@@ -1,0 +1,337 @@
+{
+  "course": "DLBCSPSE01 — Project: Software Engineering (IU International University)",
+  "task": "Task 1 — unique task management system for software developers",
+  "system": "Vesper — task management portal",
+  "version": "1.0.0",
+  "requirements": [
+    {
+      "id": "FR-01",
+      "title": "Verified sign-in, throttled failures, audited attempts",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "POST /api/auth/login",
+        "POST /api/auth/logout",
+        "GET /api/auth/me"
+      ],
+      "ui": [
+        "#/login",
+        "topbar user pill"
+      ],
+      "tests": [
+        "login rejects wrong password",
+        "six bad attempts trigger 429",
+        "login succeeds with seeded admin",
+        "logout destroys the session",
+        "security headers are present"
+      ],
+      "files": [
+        "src/server/modules/auth/auth.controller.mjs",
+        "src/server/middleware/auth.mjs",
+        "src/web/views/login.js"
+      ],
+      "report_section": "2.3 FR, 3.4 Access Control, 5.1"
+    },
+    {
+      "id": "FR-02",
+      "title": "Admin adds member by email + role; single-use, expiring, revocable invitation; outbox copy",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "POST /api/invitations",
+        "GET /api/invitations",
+        "POST /api/invitations/:id/resend",
+        "DELETE /api/invitations/:id",
+        "GET /api/outbox"
+      ],
+      "ui": [
+        "#/members",
+        "#/outbox"
+      ],
+      "tests": [
+        "admin issues invitation for new email",
+        "lookup resolves invitation",
+        "resend replaces link and revokes old",
+        "revoke makes invite unusable",
+        "duplicate active member cannot be re-invited",
+        "outbox holds the invitation letter"
+      ],
+      "files": [
+        "src/server/modules/invitations/invitations.controller.mjs",
+        "src/server/modules/outbox/outbox.controller.mjs",
+        "src/web/views/members.js",
+        "src/web/views/outbox.js"
+      ],
+      "report_section": "2.3 FR, 2.4 Use Case, 5.1"
+    },
+    {
+      "id": "FR-03",
+      "title": "Invitee verifies email by accepting link and sets password; account becomes active + verified",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "GET /api/invitations/lookup",
+        "POST /api/auth/accept-invite"
+      ],
+      "ui": [
+        "#/invite?token=…"
+      ],
+      "tests": [
+        "accept invite creates verified active member",
+        "invitation token is single-use",
+        "new member can sign in with the chosen password"
+      ],
+      "files": [
+        "src/server/modules/auth/auth.controller.mjs",
+        "src/web/views/invite.js"
+      ],
+      "report_section": "2.3 FR, 3.4 Access Control, 5.1"
+    },
+    {
+      "id": "FR-04",
+      "title": "Four-role RBAC on every endpoint; role change; suspend/reactivate; last-admin protection",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "GET /api/users",
+        "PATCH /api/users/:id",
+        "GET /api/directory"
+      ],
+      "ui": [
+        "#/members",
+        "role-aware navigation"
+      ],
+      "tests": [
+        "developer cannot list members or issue invitations",
+        "viewer can read but cannot create tasks",
+        "developer can only edit tasks they reported or are assigned",
+        "last active admin cannot be demoted",
+        "role change takes effect on next request",
+        "suspend revokes sessions and blocks login",
+        "admin cannot suspend their own session"
+      ],
+      "files": [
+        "src/server/middleware/rbac.mjs",
+        "src/server/modules/users/users.controller.mjs"
+      ],
+      "report_section": "3.4 Access Control, 4.2 Users"
+    },
+    {
+      "id": "FR-05",
+      "title": "Projects and tasks with type, priority, estimate, assignee, due date",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "GET /api/projects",
+        "POST /api/projects",
+        "GET /api/tasks",
+        "POST /api/tasks",
+        "PATCH /api/tasks/:id"
+      ],
+      "ui": [
+        "#/board",
+        "#/tasks",
+        "#/tasks/:id",
+        "Raise task modal"
+      ],
+      "tests": [
+        "member creates a task",
+        "assigning the task lets the developer edit it",
+        "task list filters return the expected subset"
+      ],
+      "files": [
+        "src/server/modules/projects/projects.controller.mjs",
+        "src/server/modules/tasks/tasks.controller.mjs",
+        "src/web/views/newTask.js",
+        "src/web/views/tasks.js"
+      ],
+      "report_section": "2.3 FR, 4.3 Tasks"
+    },
+    {
+      "id": "FR-06",
+      "title": "Validated, journaled workflow transitions (backlog→ready→in_progress→review→done, blocked detour, guarded reopen)",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "POST /api/tasks/:id/transition",
+        "GET /api/tasks/:id"
+      ],
+      "ui": [
+        "#/board move buttons",
+        "#/tasks/:id Rite card",
+        "Chronicle timeline"
+      ],
+      "tests": [
+        "illegal transition is rejected with 409",
+        "valid path reaches done and stamps timestamps",
+        "developer cannot reopen a completed task",
+        "maintainer reopens a completed task",
+        "task detail exposes events and focus sessions"
+      ],
+      "files": [
+        "src/server/modules/tasks/tasks.controller.mjs",
+        "src/web/views/task.js",
+        "src/web/views/board.js"
+      ],
+      "report_section": "2.4 Dynamic Model, 3.6 Global Software Control"
+    },
+    {
+      "id": "FR-07",
+      "title": "Vigil focus sessions: start on in_progress task, interruption counter, stop, history; flow efficiency derived",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "POST /api/tasks/:id/focus/start",
+        "POST /api/focus/:id/stop",
+        "POST /api/focus/:id/interrupt",
+        "GET /api/focus/active",
+        "GET /api/focus/recent"
+      ],
+      "ui": [
+        "#/vigil",
+        "#/tasks/:id Vigil card",
+        "topbar burning pill"
+      ],
+      "tests": [
+        "vigil requires an in-progress task",
+        "member starts a vigil on an in-progress task",
+        "only one active vigil per member",
+        "interruption increments counter",
+        "stopping vigil stamps ended_at",
+        "stopping someone else's vigil is forbidden"
+      ],
+      "files": [
+        "src/server/modules/focus/focus.controller.mjs",
+        "src/web/views/vigil.js"
+      ],
+      "report_section": "1.1 Problem Statement, 2.2 Visionary Scenario (unique feature)"
+    },
+    {
+      "id": "FR-08",
+      "title": "Dashboard: KPI tiles with period deltas, burn-up, throughput comparison, cycle/lead by member, CDF, WIP aging, estimate vs actual, priority mix",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "GET /api/metrics/overview"
+      ],
+      "ui": [
+        "#/dashboard"
+      ],
+      "tests": [
+        "metrics overview returns all series",
+        "project filter narrows the dataset"
+      ],
+      "files": [
+        "src/server/modules/metrics/metrics.service.mjs",
+        "src/web/views/dashboard.js",
+        "src/web/charts.js"
+      ],
+      "report_section": "2.1 Objectives, 5.1 Prototypical Implementation"
+    },
+    {
+      "id": "FR-09",
+      "title": "Admin views outbox and audit log",
+      "priority": "must",
+      "status": "implemented",
+      "endpoints": [
+        "GET /api/outbox",
+        "GET /api/audit"
+      ],
+      "ui": [
+        "#/outbox",
+        "#/audit"
+      ],
+      "tests": [
+        "audit records security-relevant actions",
+        "outbox holds the invitation letter"
+      ],
+      "files": [
+        "src/server/modules/outbox/outbox.controller.mjs",
+        "src/server/modules/audit/audit.service.mjs",
+        "src/web/views/audit.js"
+      ],
+      "report_section": "3.4 Access Control"
+    },
+    {
+      "id": "FR-10",
+      "title": "Task detail with full event timeline, focus history and property editing",
+      "priority": "should",
+      "status": "implemented",
+      "endpoints": [
+        "GET /api/tasks/:id",
+        "PATCH /api/tasks/:id"
+      ],
+      "ui": [
+        "#/tasks/:id"
+      ],
+      "tests": [
+        "task detail exposes events and focus sessions"
+      ],
+      "files": [
+        "src/server/modules/tasks/tasks.controller.mjs",
+        "src/web/views/task.js"
+      ],
+      "report_section": "5.1 Prototypical Implementation"
+    },
+    {
+      "id": "FR-11",
+      "title": "SMTP delivery of invitation e-mails",
+      "priority": "could",
+      "status": "deferred",
+      "notes": "Deliberately unimplemented: the outbox renders the exact message body and link; an SMTP adapter can consume the same outbox rows. Kept as an unimplemented requirement for the Chapter 5.2 evaluation."
+    },
+    {
+      "id": "FR-12",
+      "title": "GitHub issue / PR linking",
+      "priority": "could",
+      "status": "deferred",
+      "notes": "Out of scope for the time box; task_ref naming (KEY-number) is ready for a commit-message linker."
+    },
+    {
+      "id": "FR-13",
+      "title": "File attachments on tasks",
+      "priority": "could",
+      "status": "deferred",
+      "notes": "Requires multipart handling and storage policy; deferred to keep the attack surface small."
+    },
+    {
+      "id": "NFR-01",
+      "title": "Security",
+      "status": "implemented",
+      "notes": "scrypt password hashes (16-byte salt), opaque session tokens stored as SHA-256, HttpOnly/SameSite=Lax cookies with 12h expiry and server-side revocation, CSRF header on mutating calls, rate-limited login, CSP + nosniff + frame-deny headers, validated inputs on every write.",
+      "report_section": "3.4 Access Control and Security, 5.2 Evaluation"
+    },
+    {
+      "id": "NFR-02",
+      "title": "Privacy",
+      "status": "implemented",
+      "notes": "Member emails are visible only to administrators; the assignee directory exposes name + role only; audit log records the actor and IP of security events.",
+      "report_section": "3.4, 5.2"
+    },
+    {
+      "id": "NFR-03",
+      "title": "Performance",
+      "status": "implemented",
+      "notes": "Zero-dependency server; metrics overview computed from in-memory rows. Measured p50/p95 are recorded in docs/metrics/metrics.json (see `runtime` block)."
+    },
+    {
+      "id": "NFR-04",
+      "title": "Usability & accessibility",
+      "status": "partial",
+      "notes": "Keyboard focus styles, labelled controls, ARIA roles on dialog/charts, reduced-motion branch, responsive 375/768/1440 layouts, colour is never the only carrier of status (text labels accompany every badge). Not audited with a screen reader.",
+      "report_section": "2.5 User Interfaces, 5.2"
+    },
+    {
+      "id": "NFR-05",
+      "title": "Supportability",
+      "status": "implemented",
+      "notes": "scripts/metrics.mjs and scripts/smoke.mjs produce reproducible evidence; docs/traceability.json links requirements to code and tests; zero external runtime services."
+    },
+    {
+      "id": "NFR-06",
+      "title": "Portability & deployment",
+      "status": "implemented",
+      "notes": "Single runtime: Node ≥ 22.5 (built-in node:sqlite). `node scripts/seed.mjs` then `node src/server/server.mjs`. SQLite file database under data/."
+    }
+  ]
+}

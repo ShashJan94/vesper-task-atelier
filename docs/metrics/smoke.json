@@ -1,0 +1,177 @@
+{
+  "base": "http://127.0.0.1:4174",
+  "ran_at": "2026-12-28T03:16:48.031Z",
+  "total": 42,
+  "passed": 42,
+  "failed": 0,
+  "results": [
+    {
+      "name": "health endpoint reports ok",
+      "ok": true
+    },
+    {
+      "name": "anonymous session has no user",
+      "ok": true
+    },
+    {
+      "name": "security headers are present",
+      "ok": true
+    },
+    {
+      "name": "login rejects wrong password",
+      "ok": true
+    },
+    {
+      "name": "six bad attempts trigger 429",
+      "ok": true
+    },
+    {
+      "name": "login succeeds with seeded admin",
+      "ok": true
+    },
+    {
+      "name": "mutating call without CSRF header is refused",
+      "ok": true
+    },
+    {
+      "name": "unknown API route is 404 and wrong verb is 405",
+      "ok": true
+    },
+    {
+      "name": "admin issues invitation for new email",
+      "ok": true
+    },
+    {
+      "name": "lookup resolves invitation",
+      "ok": true
+    },
+    {
+      "name": "accept invite creates verified active member",
+      "ok": true
+    },
+    {
+      "name": "invitation token is single-use",
+      "ok": true
+    },
+    {
+      "name": "new member can sign in with the chosen password",
+      "ok": true
+    },
+    {
+      "name": "developer cannot list members or issue invitations",
+      "ok": true
+    },
+    {
+      "name": "viewer can read but cannot create tasks",
+      "ok": true
+    },
+    {
+      "name": "member creates a task",
+      "ok": true
+    },
+    {
+      "name": "illegal transition is rejected with 409",
+      "ok": true
+    },
+    {
+      "name": "valid path reaches done and stamps timestamps",
+      "ok": true
+    },
+    {
+      "name": "developer cannot reopen a completed task",
+      "ok": true
+    },
+    {
+      "name": "maintainer reopens a completed task",
+      "ok": true
+    },
+    {
+      "name": "developer can only edit tasks they reported or are assigned",
+      "ok": true
+    },
+    {
+      "name": "assigning the task lets the developer edit it",
+      "ok": true
+    },
+    {
+      "name": "task list filters return the expected subset",
+      "ok": true
+    },
+    {
+      "name": "vigil requires an in-progress task",
+      "ok": true
+    },
+    {
+      "name": "member starts a vigil on an in-progress task",
+      "ok": true
+    },
+    {
+      "name": "only one active vigil per member",
+      "ok": true
+    },
+    {
+      "name": "interruption increments counter",
+      "ok": true
+    },
+    {
+      "name": "stopping vigil stamps ended_at",
+      "ok": true
+    },
+    {
+      "name": "stopping someone else's vigil is forbidden",
+      "ok": true
+    },
+    {
+      "name": "task detail exposes events and focus sessions",
+      "ok": true
+    },
+    {
+      "name": "metrics overview returns all series",
+      "ok": true
+    },
+    {
+      "name": "project filter narrows the dataset",
+      "ok": true
+    },
+    {
+      "name": "last active admin cannot be demoted",
+      "ok": true
+    },
+    {
+      "name": "role change takes effect on next request",
+      "ok": true
+    },
+    {
+      "name": "suspend revokes sessions and blocks login",
+      "ok": true
+    },
+    {
+      "name": "admin cannot suspend their own session",
+      "ok": true
+    },
+    {
+      "name": "resend replaces link and revokes old",
+      "ok": true
+    },
+    {
+      "name": "revoke makes invite unusable",
+      "ok": true
+    },
+    {
+      "name": "duplicate active member cannot be re-invited",
+      "ok": true
+    },
+    {
+      "name": "outbox holds the invitation letter",
+      "ok": true
+    },
+    {
+      "name": "audit records security-relevant actions",
+      "ok": true
+    },
+    {
+      "name": "logout destroys the session",
+      "ok": true
+    }
+  ]
+}

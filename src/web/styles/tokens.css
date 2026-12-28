@@ -1,0 +1,52 @@
+/* Vesper design tokens — "Gothic Iconic". See docs/DESIGN.md */
+:root {
+  --ink: #07060b;
+  --obsidian: #0d0b14;
+  --crypt: #14111d;
+  --reliquary: #1b1727;
+  --vault: #241d34;
+  --bone: #efe7d8;
+  --ash: #a79fb9;
+  --ash-dim: #736c88;
+
+  --gold: #d9b45f;
+  --gold-bright: #f4dc97;
+  --gold-deep: #8f6f2f;
+  --crimson: #b3153d;
+  --ember: #e8556c;
+  --violet: #7d5cff;
+  --verdant: #2fb3a0;
+  --azure: #5b8def;
+
+  --line: rgba(217, 180, 95, 0.16);
+  --line-strong: rgba(217, 180, 95, 0.4);
+  --line-soft: rgba(239, 231, 216, 0.07);
+
+  --st-backlog: #7a7391;
+  --st-ready: #7d5cff;
+  --st-progress: #d9b45f;
+  --st-review: #5b8def;
+  --st-blocked: #e8556c;
+  --st-done: #2fb3a0;
+
+  --p0: #e8556c;
+  --p1: #d98a3f;
+  --p2: #d9b45f;
+  --p3: #8a84a0;
+
+  --font-display: 'Pirata One', 'Cormorant Garamond', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --arch: 999px 999px 14px 14px / 120px 120px 14px 14px;
+  --arch-sm: 999px 999px 10px 10px / 46px 46px 10px 10px;
+
+  --shadow-card: 0 18px 40px -22px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(244, 220, 151, 0.04) inset;
+  --glow-gold: 0 0 0 1px rgba(217, 180, 95, 0.35), 0 0 28px -6px rgba(217, 180, 95, 0.35);
+  --glow-crimson: 0 0 32px -8px rgba(179, 21, 61, 0.7);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

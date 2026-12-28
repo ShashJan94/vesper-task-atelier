@@ -1,0 +1,16 @@
+{
+  "name": "vesper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vesper — a gothic task management portal for software developers (IU DLBCSPSE01 Task 1 prototype)",
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node src/server/server.mjs",
+    "seed": "node scripts/seed.mjs",
+    "reset": "node scripts/seed.mjs --reset",
+    "metrics": "node scripts/metrics.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "fonts": "node scripts/fetch-fonts.mjs"
+  }
+}
