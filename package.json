@@ -11,6 +11,8 @@
     "reset": "node scripts/seed.mjs --reset",
     "metrics": "node scripts/metrics.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "uitest": "node scripts/uitest.mjs",
+    "smtp-check": "node scripts/smtp-check.mjs",
     "fonts": "node scripts/fetch-fonts.mjs"
   }
 }

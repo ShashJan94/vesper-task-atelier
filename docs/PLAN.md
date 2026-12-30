@@ -39,7 +39,7 @@ The portal the user asked for adds three hard constraints beyond the IU text: (a
 | Option | Consequences |
 |---|---|
 | Email+password with self-registration | Anyone can create an account → fails "admin adds members" |
-| **Invite-only, admin-issued one-time token → user sets password → email proven by possession of link** | + Admin controls membership and role at issue time<br>+ Possession of the emailed link *is* email verification; no SMTP needed because the outbox renders the message (and an SMTP adapter can later send it unchanged)<br>− Requires an outbox for the demo to be usable | **Chosen** |
+| **Invite-only, admin-issued one-time token → user sets password → email proven by possession of link** | + Admin controls membership and role at issue time<br>+ Possession of the emailed link *is* email verification<br>+ Delivery: a dependency-free SMTP client sends the letter when `SMTP_*` is configured; otherwise the outbox renders the exact message and the UI offers Copy link / mailto draft / Send now<br>− Needs the outbox as fallback when no mail server is configured | **Chosen** |
 | OAuth / SSO | Needs IdP secrets, cannot demo offline, opaque in the report |
 
 Password storage: `scrypt` (16-byte random salt, timing-safe compare). Sessions: 256-bit random token in an `HttpOnly; SameSite=Lax` cookie, only its SHA-256 stored server-side, expiry + revocation. Mutating requests require the `X-Requested-With: vesper` header (CSRF), login is rate-limited per IP+email. Every 401/403 is logged to `audit_log`.
@@ -86,7 +86,7 @@ Functional (IDs used in `docs/traceability.yaml`):
 
 Non-functional: NFR-01 security (hashed passwords, session revocation, CSP, headers); NFR-02 privacy (viewers never see emails of other members except admin views; audit); NFR-03 performance (dashboard p95 < 300 ms at seed size); NFR-04 usability (keyboard navigation, focus states, reduced-motion, 375/768/1440 layouts); NFR-05 supportability (metrics + traceability scripts, no external services); NFR-06 portability (single `node` command, Node ≥ 22.5).
 
-Deliberately **not** implemented (the IU template says some specified requirements should remain unimplemented): SMTP delivery, GitHub sync, file attachments, time-zone scheduling. They are listed in `traceability.yaml` as `deferred`.
+Deliberately **not** implemented (the IU template says some specified requirements should remain unimplemented): GitHub sync, file attachments, time-zone scheduling, and verified delivery against a real SMTP provider. They are listed in `docs/traceability.json` as `deferred` (plus the real-provider caveat on FR-11).
 
 ---
 

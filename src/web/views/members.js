@@ -16,6 +16,19 @@ const ROLE_NOTES = [
 
 const INV_STATUS_CLASS = { pending: 'st st-in_progress', accepted: 'st st-done', expired: 'st st-backlog', revoked: 'st st-blocked' };
 
+export function mailDraft(link, email, role, expiresAt) {
+  const subject = `Your Vesper invitation (${role})`;
+  const body = `You have been named ${role} of Vesper.\n\nOpen this single-use link to set your password:\n${link}\n\nIt expires ${fmtDate(expiresAt)}.\n\nIf you were not expecting this, ignore this message.`;
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export function deliveryChip(delivery) {
+  if (!delivery) return '';
+  if (delivery.status === 'sent') return '<span class="delta delta-up">email sent</span>';
+  if (delivery.status === 'failed') return `<span class="delta delta-down">email failed</span> <span class="card-note">${esc(delivery.error || '')}</span>`;
+  return `<span class="delta delta-flat">not emailed yet</span> <span class="card-note">${esc(delivery.error || 'SMTP is not configured — the letter waits in the Outbox')}</span>`;
+}
+
 export async function render(root) {
   let users = [];
   let invitations = [];
@@ -41,10 +54,14 @@ export async function render(root) {
           <button class="btn btn--primary mt-14" type="submit" id="invite-submit">${icons.send} Issue invitation</button>
         </form>
         <div id="invite-result">${lastInvite ? `<div class="banner banner--ok mt-14">
-          <b>Invitation issued to ${esc(lastInvite.email)}</b> as ${esc(ROLE_LABEL[lastInvite.role] || lastInvite.role)}. Send them this single-use link — it expires ${esc(fmtDate(lastInvite.expires_at))}:
+          <b>Invitation issued to ${esc(lastInvite.email)}</b> as ${esc(ROLE_LABEL[lastInvite.role] || lastInvite.role)}. ${deliveryChip(lastInvite.delivery)}
           <code class="codebox mt-8" id="last-link">${esc(lastInvite.link)}</code>
-          <span class="btn-row mt-8"><button class="btn btn--sm" type="button" id="copy-link">${icons.copy} Copy link</button><a class="btn btn--sm btn--ghost" href="${esc(lastInvite.link)}">Open link ${icons.chevRight}</a></span>
-          <span class="card-note">Also delivered to the Outbox.</span></div>` : `<p class="chart-note mt-10">The invitation link is shown once here and kept in the Outbox; only a hash of the token is stored.</p>`}</div>
+          <span class="btn-row mt-8">
+            <button class="btn btn--sm" type="button" id="copy-link">${icons.copy} Copy link</button>
+            <a class="btn btn--sm btn--ghost" href="${esc(lastInvite.link)}">Open link ${icons.chevRight}</a>
+            <a class="btn btn--sm btn--ghost" href="${esc(mailDraft(lastInvite.link, lastInvite.email, lastInvite.role, lastInvite.expires_at))}">${icons.letter} Draft in mail app</a>
+          </span>
+          <span class="card-note">Single-use link, expires ${esc(fmtDate(lastInvite.expires_at))}. It is also kept in the Outbox, where sending can be retried once SMTP is configured.</span></div>` : `<p class="chart-note mt-10">The invitation link is shown once here and kept in the Outbox; only a hash of the token is stored.</p>`}</div>
       </section>
 
       <section class="card">

@@ -104,6 +104,7 @@ Classes and responsibilities; `User` attributes; `Invitation` tokens hashed; `Se
 ## Chapter 5 — Conclusion and Evaluation
 
 ### 5.1 Prototypical Implementation
+- Typography change log for the evaluation: blackletter display face (Pirata One) replaced by Cormorant Garamond 700 capitals after usability review — gothic identity kept through geometry, glass and colour; note the trade-off in 5.2.
 - Run instructions: `node scripts/seed.mjs` → `node src/server/server.mjs` → `http://127.0.0.1:4173`; seeded admin `admin@vesper.dev / vesper-gothic-2026`.
 - Screens: figures from `docs/metrics/screenshots/`.
 - **Table 5.1 complexity (from `docs/metrics/METRICS.md` §1)**: SLOC table by area (Server, Web JS, Web HTML/CSS, Tooling) with files/lines/code/comment/blank — insert the recorded numbers, do not retype by hand.
@@ -112,7 +113,7 @@ Classes and responsibilities; `User` attributes; `Invitation` tokens hashed; `Se
 ### 5.2 Evaluation of Goals / Methods and achievement of objectives
 - **Requirements verification table**: one row per FR/NFR from `traceability.json`: implemented / partial / deferred, evidence (endpoint + test name, file), note. Passing acceptance suite: 42/42 (`docs/metrics/smoke.json`); coverage % from metrics.
 - **NFR evaluation**: security (list controls + honest gaps: no MFA, no audit tamper-evidence, no HTTPS termination built in, rate limiter per-process), privacy (email visibility scoping), performance (measured p50/p95 table vs NFR-03 target 300 ms), usability (gothic direction trade-off: display typography restricted to titles; body text neutral; contrast and focus states; not screen-reader audited → partial), supportability (scripts, traceability, zero dependencies), portability (Node only).
-- **Unimplemented requirements**: FR-11..13 and why; what would change to add them.
+- **Unimplemented requirements**: FR-12 (GitHub linking) and FR-13 (attachments) and why; FR-11 (SMTP) is implemented via a dependency-free client verified against a local fake SMTP server (`scripts/smtp-check.mjs`), with a note that a real provider run is not part of the automated evidence.
 - **Threats to validity**: fixture is synthetic and deterministic; flow-efficiency definition assumes an 8 h workday and only counts Vigil-logged time (under-count by design — the estimate-accuracy metric is therefore a *lower bound* on effort); single-node SQLite; no multi-tenant isolation.
 
 ### 5.3 Conclusion
@@ -127,7 +128,7 @@ What the project demonstrates: a full software-engineering pass from problem sta
 
 ## Checklist before submission
 - [x] Traceability file complete and metrics generated from it
-- [x] Acceptance suite green (42/42) and screenshots captured at 3 widths
+- [x] Acceptance suite green (42/42), UI click-through green (12/12 steps, `scripts/uitest.mjs`), SMTP check green (3/3), screenshots captured at 3 widths
 - [ ] Write prose per section above (target ≈ 25–30 pages excluding attachments)
 - [ ] Draw 6+ UML diagrams (use case, class, state ×2, sequence ×2, deployment, package)
 - [ ] Insert SLOC table and screenshots from `docs/metrics/`

@@ -12,9 +12,13 @@ Zero external dependencies: Node ≥ 22.5 (`node:http`, built-in `node:sqlite`) 
 ## Run it
 
 ```bash
-node scripts/seed.mjs        # create data/vesper.db with 10 weeks of fixture work (use --reset to rebuild)
+node scripts/seed.mjs        # ONLY the first time: creates data/vesper.db and loads 10 weeks of fixture work
 node src/server/server.mjs   # http://127.0.0.1:4173
 ```
+
+**The database persists.** `data/vesper.db` (SQLite, WAL) is the live database; the server runs pending migrations at start. Restarting with `node src/server/server.mjs` (or `npm start`) keeps every change you made. `node scripts/seed.mjs` is a no-op once the database has users. Use `node scripts/seed.mjs --reset` only when you want to wipe your data and restore the demo fixture; it also works while the server is running.
+
+**Seeded fixture vs live data.** On first seed the database is filled with a deterministic ten-week history (6 members, 2 projects, 104 tasks, ~480 journal events, ~530 Vigil sessions) so the dashboards have something to show. That is the only "dummy" part: every screen reads and writes the live SQLite database — creating a task, moving it, lighting a Vigil, inviting a member, changing a role or suspending a seat all persist and are journaled in the audit log. Nothing is hard-coded in the UI.
 
 Open http://127.0.0.1:4173 and sign in as the seeded administrator:
 
@@ -29,7 +33,7 @@ All seeded seats share the password `vesper-gothic-2026` (override with `SEED_AD
 
 ## What it does
 
-- **Verified membership only.** No self-registration. An administrator adds a member by email and role; the system issues a single-use, 72-hour, revocable invitation link (also shown in the Outbox because no SMTP is wired in). Accepting the link proves the mailbox, verifies the email, and lets the member set a password (scrypt hash). Sign-in uses an opaque session cookie (HttpOnly, SameSite=Lax, 12 h, server-side revocation) and is rate-limited.
+- **Verified membership only.** No self-registration. An administrator adds a member by email and role; the system issues a single-use, 72-hour, revocable invitation link. If SMTP is configured (`SMTP_*` in `.env`) the invitation is e-mailed immediately and the delivery receipt is stored on the outbox row; otherwise the letter stays queued in the Outbox, where the admin can Copy link, Open a mail draft, or press **Send now** once SMTP is configured. Accepting the link proves the mailbox, verifies the email, and lets the member set a password (scrypt hash). Sign-in uses an opaque session cookie (HttpOnly, SameSite=Lax, 12 h, server-side revocation) and is rate-limited.
 - **Four roles, one policy table** (`src/server/middleware/rbac.mjs`): admin → maintainer → developer → viewer, enforced on every endpoint; developers may only mutate tasks they reported or are assigned; the last active admin cannot be demoted or suspended; suspension revokes sessions.
 - **Work items with a guarded workflow**: backlog → ready → in progress → review → done, with a blocked detour and a guarded reopen; every transition is validated, timestamped and journaled in `task_events`.
 - **Vigil (the unique feature)**: timed focus runs on a task in progress, with an interruption counter. Flow efficiency and estimate-vs-actual are derived from Vigil telemetry — Vesper's answer to the "intentions" problem in the course literature.
@@ -45,7 +49,9 @@ All seeded seats share the password `vesper-gothic-2026` (override with `SEED_AD
 | Command | Purpose |
 |---|---|
 | `node scripts/seed.mjs [--reset]` | deterministic fixture: 6 members, 2 projects, 104 tasks, ~480 events, ~530 focus sessions; `--reset` clears rows in place (safe while the server runs) |
-| `node scripts/smoke.mjs [url]` | 42 end-to-end acceptance tests (auth, invitations, RBAC, workflow, Vigil, metrics, audit) → `docs/metrics/smoke.json` |
+| `node scripts/smoke.mjs [url]` | 42 end-to-end API acceptance tests (auth, invitations, RBAC, workflow, Vigil, metrics, audit) → `docs/metrics/smoke.json` |
+| `node scripts/uitest.mjs [url]` | 12 real-click UI steps in headless Chrome/Edge: sign-in, raise task, board move, transition, Vigil, edit, invite form, accept invite, role change, suspend, audit → `docs/metrics/uitest.json`. Run against a throwaway database, it creates data |
+| `node scripts/smtp-check.mjs` | starts a local fake SMTP server and proves invitation delivery, failure recording and retry → `docs/metrics/smtp-check.json` |
 | `node scripts/visual.mjs [url]` | headless Chrome/Edge over CDP: walks every screen and writes 12 screenshots at 1440/768/390 px → `docs/metrics/screenshots/` |
 | `node scripts/metrics.mjs` | SLOC, structure, requirement coverage, test roll-up, API latency (isolated QA instance) → `docs/metrics/metrics.json`, `METRICS.md` |
 | `node scripts/fetch-fonts.mjs` | re-download self-hosted OFL fonts |
@@ -84,10 +90,24 @@ All API routes are JSON under `/api`. Mutating requests require `X-Requested-Wit
 - Input validation on every write (`src/server/lib/validate.mjs`); SQL via prepared statements only; static file paths clamped to `src/web`.
 - Login throttling: 6 attempts per 10 minutes per IP+email; every success/failure is audited.
 
+## E-mail delivery
+
+Without configuration the Outbox is the mailbox. To send real mail, copy `.env.example` to `.env` and fill in your provider's SMTP settings, then restart the server:
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=you@gmail.com
+SMTP_PASS=<app password>
+MAIL_FROM=you@gmail.com
+```
+
+`.env` is read at start-up (no packages needed). Letters already queued get a **Send now** button in the Outbox; failed attempts show the SMTP error and can be retried. The transport is a dependency-free SMTP client (EHLO, STARTTLS, AUTH LOGIN, DATA) in `src/server/lib/mailer.mjs`, verified against a local fake SMTP server by `node scripts/smtp-check.mjs`; a run against a real provider with TLS credentials is not part of the automated evidence.
+
 ## Deliberately not implemented
 
-SMTP delivery (the Outbox renders the exact letter and link), GitHub issue linking, attachments. See `docs/traceability.json` (`deferred`) — a small set of unimplemented requirements is expected in the Chapter 5.2 evaluation.
+GitHub issue linking and task attachments (FR-12, FR-13). See `docs/traceability.json` (`deferred`) — a small set of unimplemented requirements is expected in the Chapter 5.2 evaluation.
 
 ## Fonts
 
-`Pirata One`, `Cormorant Garamond`, `Inter`, `JetBrains Mono` — self-hosted woff2, SIL Open Font License 1.1, fetched by `scripts/fetch-fonts.mjs`.
+`Cormorant Garamond` (display — engraved capitals), `Inter` (UI/body), `JetBrains Mono` (data) — self-hosted woff2, SIL Open Font License 1.1, fetched by `scripts/fetch-fonts.mjs`. The earlier blackletter display face (Pirata One) was removed after review: it looked decorative rather than functional; gothic identity now comes from the rose window, lancet arches, stained glass and gilt/crimson palette.

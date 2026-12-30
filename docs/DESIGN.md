@@ -12,7 +12,7 @@ Signature devices:
 - **Stained-glass leads** — a 3 px hard-stop gradient strip on card tops (crimson → gold → violet → verdigris).
 - **Gilded hairlines & glows** — 1 px `--line` borders, gold focus/glow on hover, crimson bloom on primary actions.
 - **Candle flame** — animated Vigil flame (CSS `flicker`, respects reduced motion) and candle icons.
-- **Blackletter display** — Pirata One for the wordmark and page titles only.
+- **Engraved serif display** — Cormorant Garamond 700 in tracking-widened capitals for the wordmark, page titles and modal titles. Blackletter (Pirata One) was dropped after review: it read as decorative and shallow; gothic character is carried by the rose window, lancet arches, stained glass, gilt and crimson instead of by an ornamental face. Body and data text stay Inter / JetBrains Mono.
 
 ## 2. Tokens
 
@@ -34,7 +34,7 @@ Status colours map 1:1 to workflow stages: backlog `#7a7391`, ready `#7d5cff`, i
 
 | Token | Family | Role |
 |---|---|---|
-| `--font-display` | Pirata One | wordmark, page titles, modal titles, letters' "Vesper" signature — always uppercase, letter-spacing 0.02em |
+| `--font-display` | Cormorant Garamond 700 | wordmark, page titles, modal titles, card headings for letters — uppercase, letter-spacing 0.07–0.12em |
 | `--font-serif` | Cormorant Garamond 500/600/700 + italic | card titles, KPI numbers, task titles, descriptions, subtitles |
 | `--font-sans` | Inter 400–700 | UI labels, controls, tables, badges (uppercase 10–11px, 0.14–0.22em tracking for kickers/labels) |
 | `--font-mono` | JetBrains Mono 400/600 | refs (VES-12), timers, metric values, tokens |
@@ -98,4 +98,4 @@ Tick rule: 4 divisions, integer y-values where possible. No pie charts except th
 - Keyboard: focus-visible 2px `--gold-bright` ring on every control; skip-free linear DOM order; board move buttons are real buttons with `aria-label`; table rows focusable via `tabindex` + Enter.
 - No inline `style` attributes anywhere (CSP `style-src 'self'`); dynamic paint happens through CSSOM (`.style.width`, `.style.background`) or SVG presentation attributes.
 - Motion budget: three keyframes on the login screen; no animation in data tables or nav.
-- Fonts: 4 families / 11 woff2 files, latin subset, self-hosted, `font-display: swap` via Google's CSS.
+- Fonts: 3 families / 10 woff2 files (Cormorant Garamond, Inter, JetBrains Mono), latin subset, self-hosted, `font-display: swap` via Google's CSS.

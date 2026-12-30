@@ -1,4 +1,5 @@
 // Vesper server: static SPA + JSON API, zero external dependencies.
+import './lib/env.mjs'; // loads .env (SMTP_*, PORT, …) before config is read
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T03:18:21.665Z",
+  "generated_at": "2026-12-30T23:52:22.950Z",
   "app": "Vesper",
   "version": "1.0.0",
   "course": "DLBCSPSE01 — Project: Software Engineering (IU International University)",
@@ -14,50 +14,50 @@
       {
         "area": "server",
         "label": "Server (API, DB, middleware)",
-        "files": 20,
-        "lines": 1299,
-        "code": 1148,
-        "comment": 26,
-        "blank": 125
+        "files": 23,
+        "lines": 1517,
+        "code": 1342,
+        "comment": 33,
+        "blank": 142
       },
       {
         "area": "web-js",
         "label": "Web client (JS modules)",
         "files": 18,
-        "lines": 1737,
-        "code": 1539,
+        "lines": 1795,
+        "code": 1593,
         "comment": 27,
-        "blank": 171
+        "blank": 175
       },
       {
         "area": "web-ui",
         "label": "Web client (HTML + CSS)",
         "files": 6,
-        "lines": 661,
-        "code": 568,
-        "comment": 32,
-        "blank": 61
+        "lines": 650,
+        "code": 560,
+        "comment": 31,
+        "blank": 59
       },
       {
         "area": "scripts",
         "label": "Tooling & tests (seed, smoke, metrics, QA)",
-        "files": 6,
-        "lines": 1053,
-        "code": 903,
-        "comment": 37,
-        "blank": 113
+        "files": 8,
+        "lines": 1433,
+        "code": 1247,
+        "comment": 42,
+        "blank": 144
       }
     ],
     "totals": {
-      "files": 50,
-      "lines": 4750,
-      "code": 4158,
-      "comment": 122,
-      "blank": 470
+      "files": 55,
+      "lines": 5395,
+      "code": 4742,
+      "comment": 133,
+      "blank": 520
     }
   },
   "structure": {
-    "files_product": 44,
+    "files_product": 47,
     "server_modules": [
       "auth",
       "users",
@@ -69,7 +69,7 @@
       "outbox",
       "audit"
     ],
-    "endpoints": 29,
+    "endpoints": 30,
     "endpoint_list": [
       "GET /api/audit",
       "POST /api/auth/login",
@@ -88,6 +88,7 @@
       "DELETE /api/invitations/:id",
       "GET /api/metrics/overview",
       "GET /api/outbox",
+      "POST /api/outbox/:id/deliver",
       "GET /api/projects",
       "POST /api/projects",
       "GET /api/projects/:id",
@@ -102,28 +103,28 @@
       "GET /api/health"
     ],
     "tables": 9,
-    "migrations": 1,
+    "migrations": 2,
     "views": 11,
     "chart_renderers": 7,
     "design_tokens": 42,
     "css_rules": 371,
-    "js_functions": 274,
-    "js_exports": 133
+    "js_functions": 331,
+    "js_exports": 143
   },
   "coverage": {
     "functional_total": 13,
-    "functional_implemented": 10,
-    "functional_deferred": 3,
+    "functional_implemented": 11,
+    "functional_deferred": 2,
     "nfr_total": 6,
     "nfr_implemented": 5,
     "nfr_partial": 1,
     "must_should_total": 10,
     "must_should_implemented": 10,
     "must_should_implemented_pct": 100,
-    "requirements_with_passing_test": 10,
+    "requirements_with_passing_test": 11,
     "requirements_with_missing_evidence": 0,
-    "tests_declared": 40,
-    "tests_passing": 40
+    "tests_declared": 42,
+    "tests_passing": 42
   },
   "requirements": [
     {
@@ -288,12 +289,15 @@
     },
     {
       "id": "FR-11",
-      "title": "SMTP delivery of invitation e-mails",
-      "status": "deferred",
+      "title": "Invitation e-mail delivery over SMTP (with outbox fallback, retry and mail-draft)",
+      "status": "implemented",
       "priority": "could",
-      "endpoints": [],
-      "tests_declared": 0,
-      "tests_passing": 0,
+      "endpoints": [
+        "POST /api/invitations",
+        "POST /api/outbox/:id/deliver"
+      ],
+      "tests_declared": 2,
+      "tests_passing": 2,
       "missing_files": [],
       "missing_endpoints": [],
       "tests_not_in_smoke": []
@@ -396,78 +400,92 @@
     }
   ],
   "tests": {
-    "ran_at": "2026-12-28T03:16:48.031Z",
-    "total": 42,
-    "passed": 42,
-    "failed": 0
+    "smoke": {
+      "ran_at": "2026-12-30T23:51:52.155Z",
+      "total": 42,
+      "passed": 42,
+      "failed": 0
+    },
+    "smtp-check": {
+      "ran_at": "2026-12-30T23:50:43.702Z",
+      "total": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    "uitest": {
+      "ran_at": "2026-12-30T23:50:31.990Z",
+      "total": 12,
+      "passed": 12,
+      "failed": 0
+    }
   },
   "performance": {
     "measured": true,
     "base": "http://127.0.0.1:4179",
     "runs": 15,
-    "at": "2026-12-28T03:18:21.351Z",
+    "at": "2026-12-30T23:52:22.636Z",
     "node": "v24.19.0",
     "rows": [
       {
         "route": "GET /api/health",
         "p50_ms": 15.7,
-        "p95_ms": 18.5,
-        "min_ms": 2.1,
-        "max_ms": 18.5,
+        "p95_ms": 16.5,
+        "min_ms": 1.2,
+        "max_ms": 16.5,
         "bytes": 74,
         "runs": 15
       },
       {
         "route": "GET / (index.html)",
-        "p50_ms": 16,
-        "p95_ms": 19.3,
-        "min_ms": 0.9,
-        "max_ms": 19.3,
+        "p50_ms": 15.5,
+        "p95_ms": 17.1,
+        "min_ms": 1,
+        "max_ms": 17.1,
         "bytes": 909,
         "runs": 15
       },
       {
         "route": "GET /api/auth/me",
-        "p50_ms": 15.7,
-        "p95_ms": 19.4,
-        "min_ms": 0.7,
-        "max_ms": 19.4,
+        "p50_ms": 14.6,
+        "p95_ms": 16.7,
+        "min_ms": 0.8,
+        "max_ms": 16.7,
         "bytes": 355,
         "runs": 15
       },
       {
         "route": "GET /api/tasks (list)",
-        "p50_ms": 16.2,
-        "p95_ms": 18.2,
-        "min_ms": 15.2,
-        "max_ms": 18.2,
+        "p50_ms": 15.7,
+        "p95_ms": 22.3,
+        "min_ms": 2.7,
+        "max_ms": 22.3,
         "bytes": 76924,
         "runs": 15
       },
       {
         "route": "GET /api/metrics/overview?weeks=8",
-        "p50_ms": 15.5,
-        "p95_ms": 20.2,
-        "min_ms": 5.7,
-        "max_ms": 20.2,
-        "bytes": 15399,
+        "p50_ms": 16.1,
+        "p95_ms": 42.1,
+        "min_ms": 5.1,
+        "max_ms": 42.1,
+        "bytes": 15403,
         "runs": 15
       },
       {
         "route": "GET /api/tasks/:id (detail)",
-        "p50_ms": 16.1,
-        "p95_ms": 19.6,
-        "min_ms": 12.2,
-        "max_ms": 19.6,
+        "p50_ms": 16.2,
+        "p95_ms": 28.2,
+        "min_ms": 9.6,
+        "max_ms": 28.2,
         "bytes": 1617,
         "runs": 15
       },
       {
         "route": "GET /api/users (admin)",
-        "p50_ms": 16.2,
-        "p95_ms": 19.4,
-        "min_ms": 14.3,
-        "max_ms": 19.4,
+        "p50_ms": 15.8,
+        "p95_ms": 18.6,
+        "min_ms": 2.5,
+        "max_ms": 18.6,
         "bytes": 1637,
         "runs": 15
       }

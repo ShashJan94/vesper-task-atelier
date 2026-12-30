@@ -1,0 +1,59 @@
+{
+  "base": "http://127.0.0.1:4180",
+  "ran_at": "2026-12-30T23:50:31.990Z",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "name": "sign-in form logs the admin in and renders the dashboard",
+      "ok": true
+    },
+    {
+      "name": "nav shows admin-only sections for the admin",
+      "ok": true
+    },
+    {
+      "name": "Raise task dialog creates a task that appears on the board",
+      "ok": true
+    },
+    {
+      "name": "board move button advances backlog → ready and journals it",
+      "ok": true
+    },
+    {
+      "name": "task detail advance, Vigil start/interrupt/stop, and property edit all work",
+      "ok": true
+    },
+    {
+      "name": "Vigil page lights and ends a vigil on an in-progress task",
+      "ok": true
+    },
+    {
+      "name": "Members form issues an invitation, shows the link and a mail draft",
+      "ok": true
+    },
+    {
+      "name": "Outbox lists the invitation letter with a Send now action",
+      "ok": true
+    },
+    {
+      "name": "invitee accepts the link, is verified and lands on the dashboard as developer",
+      "ok": true
+    },
+    {
+      "name": "developer navigation hides governance and #/members shows the sealed-door page",
+      "ok": true
+    },
+    {
+      "name": "admin changes role, suspends and reactivates the new member from the table",
+      "ok": true
+    },
+    {
+      "name": "signed-in audit log records the actions performed through the UI",
+      "ok": true
+    }
+  ],
+  "console_errors": [],
+  "page_errors": []
+}

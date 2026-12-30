@@ -275,10 +275,30 @@
     },
     {
       "id": "FR-11",
-      "title": "SMTP delivery of invitation e-mails",
+      "title": "Invitation e-mail delivery over SMTP (with outbox fallback, retry and mail-draft)",
       "priority": "could",
-      "status": "deferred",
-      "notes": "Deliberately unimplemented: the outbox renders the exact message body and link; an SMTP adapter can consume the same outbox rows. Kept as an unimplemented requirement for the Chapter 5.2 evaluation."
+      "status": "implemented",
+      "notes": "Dependency-free SMTP client (EHLO, STARTTLS, AUTH LOGIN, DATA) in lib/mailer.mjs. When SMTP_* env vars or .env entries exist, the invitation letter is sent at issue time and delivery_status/sent_at/error are recorded on the outbox row; otherwise the letter stays queued and the UI offers Copy link, Open link, a mailto draft and Send now. Verified against a local fake SMTP server by scripts/smtp-check.mjs (3/3 checks, docs/metrics/smtp-check.json). Verified against a real provider (TLS + credentials) is not covered by the automated evidence.",
+      "endpoints": [
+        "POST /api/invitations",
+        "POST /api/outbox/:id/deliver"
+      ],
+      "ui": [
+        "#/members invite result",
+        "#/outbox Send now / Draft",
+        "mailto draft link"
+      ],
+      "files": [
+        "src/server/lib/mailer.mjs",
+        "src/server/modules/outbox/outbox.controller.mjs",
+        "src/server/lib/env.mjs",
+        "src/server/db/migrations/002_delivery.sql"
+      ],
+      "tests": [
+        "invitation e-mail leaves the server over SMTP when configured",
+        "failed delivery is reported and kept queued as failed"
+      ],
+      "report_section": "2.3 FR, 3.4 Access Control, 5.1"
     },
     {
       "id": "FR-12",

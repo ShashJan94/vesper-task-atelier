@@ -1,0 +1,21 @@
+{
+  "ran_at": "2026-12-30T23:50:43.702Z",
+  "transport": "fake local SMTP (no auth, no TLS)",
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "results": [
+    {
+      "name": "invitation e-mail leaves the server over SMTP when configured",
+      "ok": true
+    },
+    {
+      "name": "failed delivery is reported and kept queued as failed",
+      "ok": true
+    },
+    {
+      "name": "server reports smtp_configured=true in the outbox meta",
+      "ok": true
+    }
+  ]
+}

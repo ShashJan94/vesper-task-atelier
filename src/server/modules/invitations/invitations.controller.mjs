@@ -6,6 +6,7 @@ import { conflict, notFound, unprocessable } from '../../lib/errors.mjs';
 import { requireUser } from '../../middleware/auth.mjs';
 import { requireCap } from '../../middleware/rbac.mjs';
 import * as audit from '../audit/audit.service.mjs';
+import { deliver } from '../outbox/outbox.controller.mjs';
 import { INVITE_TTL_HOURS, APP_NAME, ROLES, PORT } from '../../config.mjs';
 import { newId } from '../../lib/ids.mjs';
 
@@ -22,7 +23,7 @@ export function register(router) {
     return { data: rows.map(invitationView) };
   });
 
-  router.post('/api/invitations', {}, (ctx) => {
+  router.post('/api/invitations', {}, async (ctx) => {
     const admin = requireUser(ctx.req, (u) => requireCap(u, 'members.manage'));
     const { email, role } = check(ctx.body, { email: { type: 'email' }, role: { type: 'enum', values: ROLES } });
     const now = new Date();
@@ -44,12 +45,15 @@ export function register(router) {
         email, role, sha256(token), admin.id, expires, now.toISOString());
       const link = `${process.env.PUBLIC_URL || `http://127.0.0.1:${PORT}`}/#/invite?token=${token}`;
       const body = `You have been named ${role} of ${APP_NAME} by ${admin.name || admin.email}.\n\nAccept within ${INVITE_TTL_HOURS} hours and set your password:\n${link}\n\nIf you were not expecting this, ignore this message.`;
-      run('INSERT INTO outbox (to_email, subject, body, link, created_at) VALUES (?,?,?,?,?)',
+      const letter = run('INSERT INTO outbox (to_email, subject, body, link, created_at) VALUES (?,?,?,?,?)',
         email, `Your ${APP_NAME} invitation (${role})`, body, link, now.toISOString());
       audit.log(admin.id, 'invite.created', 'invitation', user.id, { email, role }, ctx.ip);
-      return { email, role, link, expires_at: expires };
+      return { email, role, link, expires_at: expires, outbox_id: Number(letter.lastInsertRowid) };
     });
-    return { data: created };
+    // Try to e-mail the invitation right away; without SMTP config it stays queued in the Outbox.
+    const delivery = await deliver(created.outbox_id);
+    const { outbox_id: _letter, ...rest } = created;
+    return { data: { ...rest, delivery } };
   });
 
   // Public: lets the invite page confirm who the link was issued to before the visitor sets a password.
@@ -63,12 +67,15 @@ export function register(router) {
     return { data: { email: inv.email, masked: `${local.slice(0, 2)}•••@${domain}`, role: inv.role, expires_at: inv.expires_at } };
   });
 
-  router.post('/api/invitations/:id/resend', {}, (ctx) => {
+  router.post('/api/invitations/:id/resend', {}, async (ctx) => {
     const admin = requireUser(ctx.req, (u) => requireCap(u, 'members.manage'));
     const inv = get('SELECT * FROM invitations WHERE id = ?', Number(ctx.params.id));
     if (!inv) throw notFound('Invitation not found');
     if (inv.accepted_at) throw conflict('This invitation was already accepted.');
-    return { data: issueReplacement(inv, admin, ctx.ip) };
+    const issued = issueReplacement(inv, admin, ctx.ip);
+    const delivery = await deliver(issued.outbox_id);
+    const { outbox_id: _letter, ...rest } = issued;
+    return { data: { ...rest, delivery } };
   });
 
   router.delete('/api/invitations/:id', {}, (ctx) => {
@@ -89,8 +96,8 @@ function issueReplacement(inv, admin, ip) {
   const expires = new Date(now.getTime() + INVITE_TTL_HOURS * 3600 * 1000).toISOString();
   run('UPDATE invitations SET token_hash = ?, expires_at = ?, revoked_at = NULL WHERE id = ?', sha256(token), expires, inv.id);
   const link = `${process.env.PUBLIC_URL || `http://127.0.0.1:${PORT}`}/#/invite?token=${token}`;
-  run('INSERT INTO outbox (to_email, subject, body, link, created_at) VALUES (?,?,?,?,?)',
+  const letter = run('INSERT INTO outbox (to_email, subject, body, link, created_at) VALUES (?,?,?,?,?)',
     inv.email, `Reminder: your ${APP_NAME} invitation (${inv.role})`, `A fresh invitation link was issued by ${admin.name || admin.email}:\n${link}\n\nIt expires ${expires}.`, link, now.toISOString());
   audit.log(admin.id, 'invite.resent', 'invitation', inv.id, { email: inv.email }, ip);
-  return { id: inv.id, email: inv.email, role: inv.role, link, expires_at: expires };
+  return { id: inv.id, email: inv.email, role: inv.role, link, expires_at: expires, outbox_id: Number(letter.lastInsertRowid) };
 }

@@ -43,9 +43,9 @@ button { cursor: pointer; }
 
 /* display typography */
 .display {
-  font-family: var(--font-display); font-weight: 400; letter-spacing: 0.02em;
-  text-transform: uppercase; line-height: 0.95;
-  background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 46%, #9a7a38 100%);
+  font-family: var(--font-display); font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; line-height: 1.0;
+  background: linear-gradient(180deg, #f7e3ae 0%, var(--gold) 52%, #b3893d 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 14px rgba(217, 180, 95, 0.18));
 }

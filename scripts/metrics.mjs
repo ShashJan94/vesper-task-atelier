@@ -99,7 +99,15 @@ const cssRules = ['tokens', 'base', 'components', 'views'].reduce((a, n) => a + 
 // ---------- 3. requirements & tests ----------
 const trace = JSON.parse(read('docs/traceability.json'));
 const smoke = existsSync(path.join(OUT_DIR, 'smoke.json')) ? JSON.parse(readFileSync(path.join(OUT_DIR, 'smoke.json'), 'utf8')) : null;
-const passing = new Set((smoke?.results || []).filter((r) => r.ok).map((r) => r.name));
+const suites = {};
+const passing = new Set();
+for (const name of ['smoke', 'smtp-check', 'uitest']) {
+  const file = path.join(OUT_DIR, `${name}.json`);
+  if (!existsSync(file)) continue;
+  const suite = JSON.parse(readFileSync(file, 'utf8'));
+  suites[name] = { ran_at: suite.ran_at, total: suite.total, passed: suite.passed, failed: suite.failed };
+  for (const r of suite.results || []) if (r.ok) passing.add(r.name);
+}
 const endpointSet = new Set(endpointList);
 const requirements = trace.requirements.map((r) => {
   const missingFiles = (r.files || []).filter((f) => !existsSync(path.join(ROOT, f)));
@@ -202,7 +210,7 @@ const metrics = {
     endpoints: endpoints, endpoint_list: endpointList, tables, migrations, views, chart_renderers: chartRenderers,
     design_tokens: designTokens, css_rules: cssRules, js_functions: functions, js_exports: exported,
   },
-  coverage, requirements, tests: smoke ? { ran_at: smoke.ran_at, total: smoke.total, passed: smoke.passed, failed: smoke.failed } : null,
+  coverage, requirements, tests: suites,
   performance: runtime,
   ui_evidence: { screenshots: screenshots.length, files: screenshots },
 };
@@ -230,9 +238,11 @@ md.push(`| Requirements with declared tests passing | ${coverage.tests_passing} 
 md.push(`| Requirements with missing evidence (file/endpoint) | ${coverage.requirements_with_missing_evidence} |`);
 md.push(`\n| ID | Requirement | Status | Endpoints | Tests passing / declared |\n|---|---|---|---:|---:|`);
 for (const r of requirements) md.push(`| ${r.id} | ${r.title} | ${r.status} | ${r.endpoints.length} | ${r.tests_passing} / ${r.tests_declared} |`);
-md.push(`\n## 4. Acceptance tests (scripts/smoke.mjs)\n`);
-if (smoke) md.push(`Ran ${smoke.ran_at}: **${smoke.passed} / ${smoke.total} passed**, ${smoke.failed} failed. Per-test detail in \`smoke.json\`.\n`);
-else md.push(`_smoke.json not found — run \`node scripts/smoke.mjs\` first._\n`);
+md.push(`\n## 4. Test suites\n`);
+md.push(`| Suite | Script | Passed / total | Ran at |\n|---|---|---:|---|`);
+const SUITE_LABEL = { smoke: 'API acceptance', 'smtp-check': 'SMTP delivery (fake local server)', uitest: 'UI click-through (real clicks)' };
+for (const [k, v] of Object.entries(suites)) md.push(`| ${SUITE_LABEL[k] || k} | \`scripts/${k}.mjs\` | ${v.passed} / ${v.total} | ${v.ran_at} |`);
+md.push(`\nPer-test detail: \`smoke.json\`, \`smtp-check.json\`, \`uitest.json\`.\n`);
 md.push(`## 5. Performance (isolated instance, 15 runs per route)\n`);
 if (runtime.measured) {
   md.push(`| Route | p50 (ms) | p95 (ms) | min | max | Response bytes |\n|---|---:|---:|---:|---:|---:|`);
