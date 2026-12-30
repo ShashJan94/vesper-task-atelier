@@ -120,7 +120,7 @@ taskManagement/
 │  │  ├─ views/  login.js dashboard.js board.js tasks.js task.js vigil.js members.js outbox.js audit.js
 │  │  ├─ styles/ tokens.css base.css components.css views.css
 │  │  └─ fonts/  *.woff2 fonts.css
-├─ scripts/  seed.mjs  metrics.mjs  smoke.mjs  fetch-fonts.mjs
+├─ scripts/  seed.mjs  metrics.mjs  smoke.mjs  uitest.mjs  smtp-check.mjs  visual.mjs  cdp.mjs  fetch-fonts.mjs
 ├─ tests/    (driven by scripts/smoke.mjs)
 ├─ data/     vesper.db (git-ignored)
 ├─ package.json  README.md  .gitignore  .env.example

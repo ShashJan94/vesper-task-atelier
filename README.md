@@ -61,7 +61,7 @@ All seeded seats share the password `vesper-gothic-2026` (override with `SEED_AD
 ```
 src/server/   server.mjs · config.mjs · db/ (database.mjs, migrations/001_init.sql) · lib/ · middleware/ · modules/{auth,users,invitations,projects,tasks,focus,metrics,outbox,audit}
 src/web/      index.html · app.js (router/shell) · api.js · store.js · ui.js · charts.js (SVG) · icons.js · format.js · views/ · styles/ · fonts/ · assets/
-scripts/      seed · smoke · visual (+ cdp.mjs) · metrics · fetch-fonts
+scripts/      seed · smoke · uitest · smtp-check · visual (+ cdp.mjs) · metrics · fetch-fonts
 docs/         PLAN.md · DESIGN.md · REPORT_OUTLINE.md · traceability.json · metrics/
 data/         vesper.db (git-ignored)
 ```
@@ -79,7 +79,7 @@ All API routes are JSON under `/api`. Mutating requests require `X-Requested-Wit
 | Tasks | `GET /api/tasks?project&status&assignee&type&q` · `POST /api/tasks` · `GET /api/tasks/:id` · `PATCH /api/tasks/:id` · `POST /api/tasks/:id/transition` |
 | Vigil | `POST /api/tasks/:id/focus/start` · `POST /api/focus/:id/interrupt` · `POST /api/focus/:id/stop` · `GET /api/focus/active` · `GET /api/focus/recent` |
 | Metrics | `GET /api/metrics/overview?weeks=4..26&project=` |
-| Governance | `GET /api/outbox` · `GET /api/audit?limit=` · `GET /api/health` |
+| Governance | `GET /api/outbox` · `POST /api/outbox/:id/deliver` · `GET /api/audit?limit=` · `GET /api/health` |
 
 ## Security notes for the report (Ch. 3.4)
 
